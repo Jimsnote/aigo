@@ -1,0 +1,13 @@
+---
+import { getCollection } from 'astro:content';
+import type { GetStaticPaths } from 'astro';
+import ToolPage from '../../components/pages/ToolPage.astro';
+
+export const getStaticPaths: GetStaticPaths = async () => {
+  const tools = (await getCollection('tools')).filter(tool => tool.data.locale === 'zh');
+  return tools.map(tool => ({ params: { slug: tool.data.slug }, props: { tool } }));
+};
+
+const { tool } = Astro.props;
+---
+<ToolPage tool={tool} lang="zh" />

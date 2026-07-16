@@ -1,0 +1,85 @@
+---
+import { getLangFromUrl, getLocalizedPath, getPathWithoutLocale } from '../i18n/utils';
+import { useTranslations } from '../i18n/ui';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const navLinks = [
+  { href: '/', key: 'nav.home' },
+  { href: '/categories/llm', key: 'nav.llm' },
+  { href: '/categories/image', key: 'nav.image' },
+  { href: '/categories/coding', key: 'nav.coding' },
+  { href: '/categories/video', key: 'nav.video' },
+  { href: '/categories/search', key: 'nav.search' },
+  { href: '/categories/productivity', key: 'nav.productivity' },
+  { href: '/about', key: 'nav.about' }
+];
+const pathWithoutLocale = getPathWithoutLocale(Astro.url);
+const otherLang = lang === 'zh' ? 'en' : 'zh';
+const languageHref = getLocalizedPath(otherLang, pathWithoutLocale);
+---
+
+<header class="border-b" style="border-color: var(--border-color); background-color: var(--bg-secondary);">
+  <div class="container-site py-4">
+    <div class="flex items-center justify-between gap-4">
+      <a href={getLocalizedPath(lang, '/')} class="flex items-center gap-2 text-lg font-bold" style="color: var(--text-primary);">
+        <span class="flex items-center justify-center w-8 h-8 rounded-lg" style="background: var(--accent-soft); color: var(--accent);">AI</span>
+        <span>{t('brand.name')}</span>
+      </a>
+      <nav class="hidden md:flex items-center gap-1">
+        {navLinks.map(link => (
+          <a
+            href={getLocalizedPath(lang, link.href)}
+            class="px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-white/5"
+            style="color: var(--text-secondary);"
+          >
+            {t(link.key as keyof typeof import('../i18n/ui').ui['zh'])}
+          </a>
+        ))}
+      </nav>
+      <div class="flex items-center gap-2">
+        <a href={languageHref} data-language-switch={otherLang} class="hidden sm:inline-flex px-2.5 py-1.5 rounded-md text-xs font-semibold border" style="border-color: var(--border-color); color: var(--text-secondary);" aria-label={t('lang.switch')}>
+          {lang === 'zh' ? 'EN' : '中文'}
+        </a>
+        <button
+          id="mobile-menu-toggle"
+          class="md:hidden p-2 rounded-md"
+        style="color: var(--text-primary); background: var(--bg-tertiary);"
+          aria-label={lang === 'zh' ? '切换菜单' : 'Toggle menu'}
+        >
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+        </button>
+      </div>
+    </div>
+    <nav id="mobile-menu" class="hidden md:hidden flex-col gap-1 mt-4">
+      {navLinks.map(link => (
+        <a
+          href={link.href}
+          class="px-3 py-2 rounded-md text-sm font-medium"
+          style="color: var(--text-secondary);"
+        >
+            {t(link.key as keyof typeof import('../i18n/ui').ui['zh'])}
+          </a>
+        ))}
+      <a href={languageHref} data-language-switch={otherLang} class="sm:hidden px-3 py-2 rounded-md text-sm font-medium" style="color: var(--accent);">
+        {lang === 'zh' ? 'English' : '中文'}
+      </a>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const toggle = document.getElementById('mobile-menu-toggle');
+  const menu = document.getElementById('mobile-menu');
+  if (toggle && menu) {
+    toggle.addEventListener('click', () => {
+      menu.classList.toggle('hidden');
+      menu.classList.toggle('flex');
+    });
+  }
+  document.querySelectorAll('[data-language-switch]').forEach((link) => {
+    link.addEventListener('click', () => {
+      window.localStorage.setItem('site-language', link.getAttribute('data-language-switch') || 'zh');
+    });
+  });
+</script>

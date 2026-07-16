@@ -1,0 +1,103 @@
+---
+import Seo from '../components/Seo.astro';
+import JsonLd from '../components/JsonLd.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { getLangFromUrl, getPathWithoutLocale } from '../i18n/utils';
+import type { Lang } from '../i18n/ui';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+  canonical?: string;
+  image?: string;
+  type?: string;
+  publishedAt?: Date;
+  modifiedAt?: Date;
+  noindex?: boolean;
+  lang?: Lang;
+}
+
+const {
+  title,
+  description,
+  canonical,
+  image,
+  type,
+  publishedAt,
+  modifiedAt,
+  noindex,
+  lang: requestedLang
+} = Astro.props;
+
+const siteUrl = Astro.site?.toString().replace(/\/$/, '') || '';
+const lang = requestedLang ?? getLangFromUrl(Astro.url);
+const pathWithoutLocale = getPathWithoutLocale(Astro.url);
+const alternateUrls = {
+  zh: siteUrl + pathWithoutLocale,
+  en: siteUrl + (pathWithoutLocale === '/' ? '/en/' : `/en${pathWithoutLocale}`)
+};
+const orgSchema = {
+  '@type': 'Organization',
+  name: lang === 'en' ? 'AI Tool Reviews' : 'AI工具测评',
+  url: siteUrl,
+  logo: siteUrl + '/favicon.svg',
+  sameAs: []
+};
+const websiteSchema = {
+  '@type': 'WebSite',
+  name: lang === 'en' ? 'AI Tool Reviews' : 'AI工具测评',
+  url: siteUrl,
+  description: lang === 'en' ? 'AI tool reviews, comparisons and buying guides covering LLMs, image generation, coding, video, search and productivity.' : '面向中文用户的AI工具测评、对比与选购指南，覆盖大语言模型、AI绘画、编程辅助、视频生成与搜索等分类。',
+  inLanguage: lang === 'en' ? 'en' : 'zh-CN',
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: siteUrl + (lang === 'en' ? '/en/' : '/') + '?q={search_term_string}',
+    'query-input': 'required name=search_term_string'
+  }
+};
+---
+
+<!DOCTYPE html>
+<html lang={lang === 'en' ? 'en' : 'zh-CN'}>
+  <head>
+    <Seo
+      title={title}
+      description={description}
+      canonical={canonical}
+      image={image}
+      type={type}
+      publishedAt={publishedAt}
+      modifiedAt={modifiedAt}
+      noindex={noindex}
+      lang={lang}
+      alternateUrls={alternateUrls}
+    />
+    <JsonLd data={[orgSchema, websiteSchema]} />
+    <link rel="sitemap" type="application/xml" href={siteUrl + '/sitemap-index.xml'} />
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="theme-color" content="#0b0f14" />
+    <meta name="color-scheme" content="dark" />
+  </head>
+  <body class="min-h-screen flex flex-col">
+    <Header />
+    <main class="flex-1">
+      <slot />
+    </main>
+    <Footer />
+    <script is:inline>
+  (() => {
+    const path = window.location.pathname;
+    const isEnglishPath = path === '/en' || path.startsWith('/en/');
+    const preference = window.localStorage.getItem('site-language');
+    const browserLanguage = (navigator.language || '').toLowerCase();
+    const browserPrefersEnglish = browserLanguage.startsWith('en');
+    if (!preference && !isEnglishPath && browserPrefersEnglish) {
+      const target = path === '/' ? '/en/' : `/en${path}`;
+      window.location.replace(`${target}${window.location.search}${window.location.hash}`);
+    }
+  })();
+    </script>
+  </body>
+</html>

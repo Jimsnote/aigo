@@ -1,0 +1,32 @@
+---
+interface Props {
+  rating: number;
+  max?: number;
+  size?: number;
+}
+
+const { rating, max = 10, size = 16 } = Astro.props;
+const percentage = Math.min(100, Math.max(0, (rating / max) * 100));
+const label = `${rating}/${max}`;
+const lang = Astro.url.pathname === '/en' || Astro.url.pathname.startsWith('/en/') ? 'en' : 'zh';
+---
+
+<div class="inline-flex items-center gap-2" aria-label={`${lang === 'zh' ? '评分' : 'Rating'} ${label}`}>
+  <div class="relative" style={`width: ${size * 5}px; height: ${size}px;`}>
+    <div class="absolute inset-0 flex">
+      {Array.from({ length: 5 }).map(() => (
+        <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="#334155" stroke="none">
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+        </svg>
+      ))}
+    </div>
+    <div class="absolute inset-0 flex overflow-hidden" style={`width: ${percentage}%;`}>
+      {Array.from({ length: 5 }).map(() => (
+        <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="#fbbf24" stroke="none">
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+        </svg>
+      ))}
+    </div>
+  </div>
+  <span class="font-semibold text-sm" style="color: var(--text-primary);">{label}</span>
+</div>

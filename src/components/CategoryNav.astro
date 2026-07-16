@@ -1,0 +1,32 @@
+---
+import { getLangFromUrl, getLocalizedPath } from '../i18n/utils';
+import { getCategoryName, useTranslations } from '../i18n/ui';
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const categories = ['llm', 'image', 'coding', 'video', 'search', 'productivity'];
+const current = Astro.props.current;
+---
+
+<div class="flex flex-wrap gap-2">
+  <a
+    href={getLocalizedPath(lang, '/')}
+    class="px-4 py-2 rounded-full text-sm font-medium transition-colors border"
+    class:list={[current === undefined ? 'bg-sky-400/10 border-sky-400/40 text-sky-400' : '']}
+    style={current === undefined ? {} : { borderColor: 'var(--border-color)', color: 'var(--text-secondary)' }}
+  >
+    {lang === 'zh' ? '全部' : 'All'}
+  </a>
+  {categories.map(slug => {
+    const isActive = current === slug;
+    return (
+      <a
+        href={getLocalizedPath(lang, `/categories/${slug}`)}
+        class="px-4 py-2 rounded-full text-sm font-medium transition-colors border"
+        class:list={[isActive ? 'bg-sky-400/10 border-sky-400/40 text-sky-400' : '']}
+        style={isActive ? {} : { borderColor: 'var(--border-color)', color: 'var(--text-secondary)' }}
+      >
+        {getCategoryName(slug, lang)}
+      </a>
+    );
+  })}
+</div>

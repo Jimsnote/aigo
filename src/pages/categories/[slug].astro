@@ -1,0 +1,18 @@
+---
+import { getCollection } from 'astro:content';
+import type { GetStaticPaths } from 'astro';
+import CategoryPage from '../../components/pages/CategoryPage.astro';
+
+export const getStaticPaths: GetStaticPaths = async () => {
+  const tools = (await getCollection('tools')).filter(tool => tool.data.locale === 'zh');
+  const categories = [...new Set(tools.map(tool => tool.data.categorySlug))];
+  return categories.map(slug => ({
+    params: { slug },
+    props: { slug, tools: tools.filter(tool => tool.data.categorySlug === slug) }
+  }));
+};
+
+const { slug } = Astro.params;
+const { tools } = Astro.props;
+---
+<CategoryPage slug={slug} tools={tools} lang="zh" />

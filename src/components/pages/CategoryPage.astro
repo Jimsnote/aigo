@@ -1,0 +1,35 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import CategoryNav from '../CategoryNav.astro';
+import ToolCard from '../ToolCard.astro';
+import JsonLd from '../JsonLd.astro';
+import { getCategoryDesc, getCategoryName, useTranslations } from '../../i18n/ui';
+import type { Lang } from '../../i18n/ui';
+
+interface Props { name?: string; slug: string; tools: any[]; lang: Lang }
+const { slug, tools, lang } = Astro.props;
+const t = useTranslations(lang);
+const name = getCategoryName(slug, lang);
+const sortedTools = [...tools].sort((a, b) => b.data.rating - a.data.rating);
+const siteUrl = Astro.site?.toString().replace(/\/$/, '') || '';
+const title = lang === 'en' ? `${name} AI Tools | Reviews and Comparisons` : `${name}测评 | AI工具测评`;
+const description = lang === 'en' ? `Reviews and comparisons of ${name} tools, including ratings, pros, cons, pricing and best use cases.` : `查看${name}分类下的AI工具测评与对比，包含评分、优缺点、定价与适用场景，帮助你选择最合适的${name}工具。`;
+---
+
+<Layout title={title} description={description} lang={lang}>
+  <section class="py-10 md:py-14" style="background: linear-gradient(180deg, var(--bg-secondary) 0%, var(--bg-primary) 100%);">
+    <div class="container-site">
+      <div class="text-sm mb-4" style="color: var(--text-muted);"><a href={lang === 'en' ? '/en/' : '/'} class="hover:underline">{t('breadcrumb.home')}</a><span class="mx-2">/</span><span>{name}</span></div>
+      <h1 class="text-3xl md:text-4xl font-bold mb-4" style="color: var(--text-primary);">{name}{lang === 'zh' ? '测评' : ' Reviews'}</h1>
+      <p class="text-lg max-w-2xl" style="color: var(--text-secondary);">{t('category.count', { count: String(tools.length) })}</p>
+      <p class="mt-3 text-sm max-w-2xl" style="color: var(--text-muted);">{getCategoryDesc(slug, lang)}</p>
+    </div>
+  </section>
+  <section class="py-8 border-b" style="border-color: var(--border-color);"><div class="container-site"><CategoryNav current={slug} /></div></section>
+  <section class="py-12 md:py-16"><div class="container-site"><div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{sortedTools.map(tool => <ToolCard tool={tool} />)}</div></div></section>
+  <JsonLd data={{
+    '@type': 'CollectionPage', name, description,
+    url: siteUrl + (lang === 'en' ? `/en/categories/${slug}` : `/categories/${slug}`),
+    mainEntity: { '@type': 'ItemList', numberOfItems: sortedTools.length, itemListElement: sortedTools.map((tool, index) => ({ '@type': 'ListItem', position: index + 1, name: tool.data.name })) }
+  }} />
+</Layout>

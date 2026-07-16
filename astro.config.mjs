@@ -1,5 +1,20 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import sitemap from '@astrojs/sitemap';
+
+const site = process.env.PUBLIC_SITE_URL
+  || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:4321');
 
 // https://astro.build/config
-export default defineConfig({});
+export default defineConfig({
+  site,
+  output: 'static',
+  integrations: [sitemap()],
+  i18n: {
+    locales: ['zh', 'en'],
+    defaultLocale: 'zh',
+    routing: {
+      prefixDefaultLocale: false
+    }
+  }
+});

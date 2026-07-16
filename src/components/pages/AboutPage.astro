@@ -1,0 +1,21 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import type { Lang } from '../../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const isZh = lang === 'zh';
+const title = isZh ? '关于我们 | AI工具测评' : 'About Us | AI Tool Reviews';
+const description = isZh ? 'AI工具测评是一个面向中文用户的独立AI产品测评站点，致力于通过真实体验、结构化对比与透明评分，帮助用户找到真正好用的AI工具。' : 'AI Tool Reviews is an independent site helping people find useful AI products through hands-on testing, structured comparisons and transparent ratings.';
+---
+
+<Layout title={title} description={description} lang={lang}>
+  <section class="py-10 md:py-14" style="background: linear-gradient(180deg, var(--bg-secondary) 0%, var(--bg-primary) 100%);"><div class="container-site"><h1 class="text-3xl md:text-4xl font-bold mb-4" style="color: var(--text-primary);">{isZh ? '关于 AI工具测评' : 'About AI Tool Reviews'}</h1><p class="text-lg max-w-2xl" style="color: var(--text-secondary);">{isZh ? '我们是一个面向中文用户的独立AI产品测评站点，致力于通过真实体验、结构化对比与透明评分，帮助用户找到真正好用的AI工具。' : 'We are an independent AI product review site helping people find the right tools through hands-on testing, structured comparisons and transparent ratings.'}</p></div></section>
+  <section class="py-12 md:py-16"><div class="container-site"><div class="max-w-3xl mx-auto prose prose-invert">
+    {isZh ? <>
+      <h2>我们的评测方法</h2><p>每一款进入测评列表的工具，都会经过实际使用、功能对比与长期使用观察。我们不接受付费排名，评分基于以下几个维度：</p><ul><li><strong>功能完整度</strong>：核心功能是否齐全、稳定。</li><li><strong>中文体验</strong>：对中文输入、输出的理解与支持程度。</li><li><strong>性价比</strong>：免费额度、订阅价格与可替代方案对比。</li><li><strong>上手难度</strong>：注册、界面、文档是否对中文用户友好。</li><li><strong>更新频率</strong>：产品迭代与功能改进的速度。</li></ul><h2>为什么做这个站</h2><p>AI 工具更新极快，市面上充斥着营销味浓重的测评。我们希望通过结构化的对比、清晰的优缺点、可复用的评分体系，让普通用户也能快速判断哪款工具适合自己。</p><h2>SEO 与 GEO 优化</h2><p>本站采用静态站点生成，所有页面均为纯 HTML，便于搜索引擎抓取。每篇文章都包含语义化标签、结构化数据、Open Graph、Twitter Card、站点地图与 robots.txt。同时，FAQ 与摘要也便于生成式引擎引用与理解。</p><h2>联系我们</h2><p>如果你有任何建议、合作意向或希望测评某款工具，欢迎通过邮件或社交媒体联系我们。</p>
+    </> : <>
+      <h2>Our review method</h2><p>Every tool included in our review library goes through hands-on use, feature comparisons and continued observation. We do not accept paid rankings. Scores are based on:</p><ul><li><strong>Feature completeness</strong>: whether core features are capable and reliable.</li><li><strong>Language experience</strong>: quality of multilingual input and output.</li><li><strong>Value for money</strong>: free allowances, subscription prices and alternatives.</li><li><strong>Ease of use</strong>: onboarding, interface and documentation.</li><li><strong>Update pace</strong>: speed of product iteration and improvement.</li></ul><h2>Why this site exists</h2><p>AI tools evolve quickly, while many reviews are shaped more by marketing than real use. We use structured comparisons, clear pros and cons, and a consistent scoring system so readers can make a quick, informed choice.</p><h2>SEO and GEO</h2><p>This site uses static generation, so every page is plain HTML and easy for search engines to crawl. Reviews include semantic markup, structured data, Open Graph, Twitter Cards, a sitemap and robots.txt. FAQs and summaries also make the content easier for generative engines to understand and cite.</p><h2>Contact</h2><p>For suggestions, partnerships or review requests, please reach out by email or social media.</p>
+    </>}
+  </div></div></section>
+</Layout>

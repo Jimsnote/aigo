@@ -1,0 +1,19 @@
+---
+interface Props {
+  faq: { question: string; answer: string }[];
+}
+
+const { faq } = Astro.props;
+---
+
+<div class="space-y-3">
+  {faq.map((item, index) => (
+    <details class="group rounded-xl border" style="background-color: var(--bg-secondary); border-color: var(--border-color);">
+      <summary class="flex items-center justify-between p-4 cursor-pointer list-none font-medium" style="color: var(--text-primary);">
+        <span>{item.question}</span>
+        <svg class="transition-transform group-open:rotate-180" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+      </summary>
+      <div class="px-4 pb-4 text-sm" style="color: var(--text-secondary);">{item.answer}</div>
+    </details>
+  ))}
+</div>

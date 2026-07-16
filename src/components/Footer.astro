@@ -1,0 +1,38 @@
+---
+const year = new Date().getFullYear();
+import { getLangFromUrl, getLocalizedPath } from '../i18n/utils';
+import { getCategoryName, useTranslations } from '../i18n/ui';
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const categories = ['llm', 'image', 'coding', 'video', 'search', 'productivity'];
+---
+
+<footer class="mt-auto border-t" style="border-color: var(--border-color); background-color: var(--bg-secondary);">
+  <div class="container-site py-8">
+    <div class="grid gap-8 md:grid-cols-3">
+      <div>
+        <a href={getLocalizedPath(lang, '/')} class="flex items-center gap-2 text-lg font-bold mb-3" style="color: var(--text-primary);">
+          <span class="flex items-center justify-center w-8 h-8 rounded-lg" style="background: var(--accent-soft); color: var(--accent);">AI</span>
+          <span>{t('brand.name')}</span>
+        </a>
+        <p class="text-sm" style="color: var(--text-muted);">{t('footer.slogan')}</p>
+      </div>
+      <div>
+        <h3 class="font-semibold mb-3" style="color: var(--text-primary);">{t('footer.categories')}</h3>
+        <ul class="space-y-2 text-sm" style="color: var(--text-secondary);">
+          {categories.map(slug => <li><a href={getLocalizedPath(lang, `/categories/${slug}`)} class="hover:text-white">{getCategoryName(slug, lang)}</a></li>)}
+        </ul>
+      </div>
+      <div>
+        <h3 class="font-semibold mb-3" style="color: var(--text-primary);">{t('footer.about')}</h3>
+        <ul class="space-y-2 text-sm" style="color: var(--text-secondary);">
+          <li><a href={getLocalizedPath(lang, '/about')} class="hover:text-white">{t('footer.aboutUs')}</a></li>
+          <li><a href="/sitemap-index.xml" class="hover:text-white">{t('footer.sitemap')}</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="mt-8 pt-6 border-t text-sm text-center" style="border-color: var(--border-color); color: var(--text-muted);">
+      <p>{t('footer.copyright', { year: String(year) })}</p>
+    </div>
+  </div>
+</footer>

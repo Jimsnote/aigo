@@ -1,0 +1,66 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import CategoryNav from '../CategoryNav.astro';
+import ToolCard from '../ToolCard.astro';
+import JsonLd from '../JsonLd.astro';
+import { getLocalizedPath } from '../../i18n/utils';
+import { getCategoryName, useTranslations } from '../../i18n/ui';
+import type { Lang } from '../../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const tools = (await getCollection('tools')).filter(tool => tool.data.locale === lang);
+const sortedTools = [...tools].sort((a, b) => b.data.rating - a.data.rating);
+const featured = sortedTools.slice(0, 6);
+const siteUrl = Astro.site?.toString().replace(/\/$/, '') || '';
+const title = lang === 'en' ? 'AI Tool Reviews | Reviews and Buying Guides' : 'AI工具测评 | 面向中文用户的AI产品评测与选购指南';
+const description = lang === 'en' ? 'Objective AI tool reviews, comparisons and buying guides for ChatGPT, Claude, Midjourney, GitHub Copilot and more.' : 'AI工具测评提供客观、实用的AI产品评测，覆盖ChatGPT、Claude、Midjourney、GitHub Copilot等热门工具，帮助你快速选择适合的AI产品。';
+---
+
+<Layout title={title} description={description} lang={lang}>
+  <section class="py-16 md:py-24" style="background: linear-gradient(180deg, var(--bg-secondary) 0%, var(--bg-primary) 100%);">
+    <div class="container-site text-center">
+      <h1 class="text-3xl md:text-5xl font-bold mb-6" style="color: var(--text-primary);">
+        {t('hero.title')} <span style="color: var(--accent);">{t('hero.accent')}</span>
+      </h1>
+      <p class="text-lg md:text-xl max-w-2xl mx-auto mb-8" style="color: var(--text-secondary);">{t('hero.subtitle')}</p>
+      <div class="flex flex-wrap justify-center gap-3">
+        <a href="#tools" class="px-6 py-3 rounded-lg font-medium transition-opacity hover:opacity-90" style="background-color: var(--accent); color: #0b0f14;">{t('hero.browse')}</a>
+        <a href={getLocalizedPath(lang, '/about')} class="px-6 py-3 rounded-lg font-medium border transition-colors hover:bg-white/5" style="border-color: var(--border-color); color: var(--text-primary);">{t('hero.about')}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-8 border-b" style="border-color: var(--border-color);"><div class="container-site"><CategoryNav /></div></section>
+
+  <section id="tools" class="py-12 md:py-16">
+    <div class="container-site">
+      <div class="flex items-center justify-between mb-8">
+        <h2 class="text-2xl font-bold" style="color: var(--text-primary);">{t('featured.title')}</h2>
+        <a href={getLocalizedPath(lang, '/categories/llm')} class="text-sm font-medium" style="color: var(--accent);">{t('featured.viewAll')} →</a>
+      </div>
+      <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{featured.map(tool => <ToolCard tool={tool} />)}</div>
+    </div>
+  </section>
+
+  <section class="py-12 md:py-16 border-t" style="border-color: var(--border-color); background-color: var(--bg-secondary);">
+    <div class="container-site"><div class="max-w-3xl mx-auto text-center">
+      <h2 class="text-2xl font-bold mb-4" style="color: var(--text-primary);">{t('geo.title')}</h2>
+      <p class="mb-6" style="color: var(--text-secondary);">{t('geo.desc')} {lang === 'zh' ? '每一篇测评都包含优缺点、适用人群、定价与常见问题，帮助你快速决策。' : 'Each review also covers pros, cons, best use cases, pricing and frequently asked questions.'}</p>
+      <a href={getLocalizedPath(lang, '/about')} class="inline-block px-5 py-2.5 rounded-lg font-medium border transition-colors hover:bg-white/5" style="border-color: var(--border-color); color: var(--text-primary);">{t('geo.cta')}</a>
+    </div></div>
+  </section>
+
+  <JsonLd data={{
+    '@type': 'ItemList',
+    name: t('featured.title'),
+    itemListElement: featured.map((tool, index) => ({
+      '@type': 'ListItem', position: index + 1,
+      url: siteUrl + getLocalizedPath(lang, `/tools/${tool.data.slug}`),
+      name: tool.data.name,
+      description: tool.data.excerpt
+    }))
+  }} />
+</Layout>

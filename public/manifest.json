@@ -1,0 +1,12 @@
+{
+  "name": "AI工具测评",
+  "short_name": "AI测评",
+  "description": "面向中文用户的AI工具测评与选购指南",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b0f14",
+  "theme_color": "#0b0f14",
+  "icons": [
+    { "src": "/favicon.svg", "type": "image/svg+xml", "sizes": "any" }
+  ]
+}

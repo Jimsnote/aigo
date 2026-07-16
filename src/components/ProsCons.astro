@@ -1,0 +1,40 @@
+---
+interface Props {
+  pros: string[];
+  cons: string[];
+  lang?: 'zh' | 'en';
+}
+
+const { pros, cons, lang = 'zh' } = Astro.props;
+---
+
+<div class="grid md:grid-cols-2 gap-4">
+  <div class="rounded-xl p-5 border" style="background-color: rgba(52, 211, 153, 0.05); border-color: rgba(52, 211, 153, 0.15);">
+    <h3 class="font-semibold mb-3 flex items-center gap-2" style="color: var(--success);">
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+      {lang === 'zh' ? '优点' : 'Pros'}
+    </h3>
+    <ul class="space-y-2">
+      {pros.map(item => (
+        <li class="flex items-start gap-2 text-sm" style="color: var(--text-secondary);">
+          <span class="mt-1.5 w-1.5 h-1.5 rounded-full shrink-0" style="background-color: var(--success);"></span>
+          <span>{item}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <div class="rounded-xl p-5 border" style="background-color: rgba(248, 113, 113, 0.05); border-color: rgba(248, 113, 113, 0.15);">
+    <h3 class="font-semibold mb-3 flex items-center gap-2" style="color: var(--danger);">
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      {lang === 'zh' ? '缺点' : 'Cons'}
+    </h3>
+    <ul class="space-y-2">
+      {cons.map(item => (
+        <li class="flex items-start gap-2 text-sm" style="color: var(--text-secondary);">
+          <span class="mt-1.5 w-1.5 h-1.5 rounded-full shrink-0" style="background-color: var(--danger);"></span>
+          <span>{item}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</div>
